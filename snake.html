@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Classic Snake</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0f19;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;user-select:none;touch-action:none}
+header{width:100%;max-width:440px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937}
+h1{font-size:20px;color:#34d399}
+a,button{background:#1e293b;color:#fff;border:1px solid #334155;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;font-size:14px}
+#hud{width:360px;max-width:92vw;display:flex;justify-content:space-between;margin:14px 0 10px;font-weight:700}
+canvas{background:#111827;border:2px solid #1f2937;border-radius:12px;max-width:92vw}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;margin-top:14px}
+.pad button{height:54px;font-size:20px}
+</style>
+</head>
+<body>
+<header><h1>SNAKE</h1><a href="index.html">← Menu</a></header>
+<div id="hud"><span id="sc">Score: 0</span><button onclick="init()">Restart</button></div>
+<canvas id="c" width="360" height="360"></canvas>
+<div class="pad">
+  <div></div><button onclick="turn(0,-1)">▲</button><div></div>
+  <button onclick="turn(-1,0)">◀</button><button onclick="turn(0,1)">▼</button><button onclick="turn(1,0)">▶</button>
+</div>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d"),sc=document.getElementById("sc");
+let s,d,nd,fd,score,dead,loop,sx=0,sy=0;
+function turn(nx,ny){if(nx!==-d.x||ny!==-d.y)nd={x:nx,y:ny};}
+c.onpointerdown=e=>{if(dead)init();sx=e.clientX;sy=e.clientY;};
+c.onpointermove=e=>{if(!sx)return;let dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>20){Math.abs(dx)>Math.abs(dy)?turn(dx>0?1:-1,0):turn(0,dy>0?1:-1);sx=0;}};
+window.onkeydown=e=>{if(e.key==="ArrowUp")turn(0,-1);if(e.key==="ArrowDown")turn(0,1);if(e.key==="ArrowLeft")turn(-1,0);if(e.key==="ArrowRight")turn(1,0);};
+function init(){
+  clearInterval(loop);s=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];d={x:1,y:0};nd=d;score=0;dead=0;
+  sc.textContent="Score: 0";fd={x:14,y:9};
+  loop=setInterval(()=>{
+    if(dead)return;d=nd;let h={x:s[0].x+d.x,y:s[0].y+d.y};
+    if(h.x<0||h.x>17||h.y<0||h.y>17||s.some(p=>p.x===h.x&&p.y===h.y)){
+      dead=1;x.fillStyle="rgba(11,15,25,.8)";x.fillRect(0,0,360,360);x.fillStyle="#fff";x.textAlign="center";
+      x.font="bold 26px sans-serif";x.fillText("GAME OVER",180,175);x.font="14px sans-serif";x.fillText("Tap board or Restart",180,205);return;
+    }
+    s.unshift(h);
+    if(h.x===fd.x&&h.y===fd.y){score+=10;sc.textContent="Score: "+score;fd={x:Math.floor(Math.random()*18),y:Math.floor(Math.random()*18)};}
+    else s.pop();
+    x.fillStyle="#111827";x.fillRect(0,0,360,360);
+    x.fillStyle="#f43f5e";x.fillRect(fd.x*20+2,fd.y*20+2,16,16);
+    s.forEach((p,i)=>{x.fillStyle=i?"#10b981":"#34d399";x.fillRect(p.x*20+1,p.y*20+1,18,18);});
+  },130);
+}
+init();
+</script>
+</body>
+</html>
