@@ -3,25 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Classic Chess & Snake</title>
+<title>LEO'S ARENA</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0b0f19;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px}
-h1{font-size:26px;color:#38bdf8;margin-bottom:6px;text-align:center}
-p.sub{color:#94a3b8;font-size:14px;margin-bottom:24px;text-align:center}
+body{background:#050811;color:#fff;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow:hidden;position:relative}
+.bg{position:fixed;inset:-50%;background-image:linear-gradient(rgba(56,189,248,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.12) 1px,transparent 1px);background-size:44px 44px;transform:perspective(500px) rotateX(45deg);animation:mv 8s linear infinite;z-index:-2}
+.glow{position:fixed;width:420px;height:420px;background:radial-gradient(circle,rgba(56,189,248,.22),transparent 70%);top:10%;z-index:-1;pointer-events:none}
+@keyframes mv{to{background-position:0 44px}}
+.badge{background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.4);color:#38bdf8;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:5px 12px;border-radius:99px;margin-bottom:12px}
+h1{font-size:36px;font-weight:900;letter-spacing:-1px;background:linear-gradient(135deg,#fff 30%,#38bdf8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;text-align:center}
+p.sub{color:#94a3b8;font-size:15px;margin-bottom:28px;text-align:center}
 .grid{width:100%;max-width:440px;display:grid;gap:16px}
-a.card{background:#111827;border:2px solid #1f2937;border-radius:14px;padding:22px;text-decoration:none;color:#fff;display:block}
-a.card:active{border-color:#38bdf8;transform:scale(.98)}
-.card h2{font-size:20px;margin-bottom:6px}
-.card p{font-size:14px;color:#94a3b8}
+a.card{background:rgba(15,23,42,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:22px;text-decoration:none;color:#fff;display:flex;align-items:center;gap:18px;box-shadow:0 16px 32px rgba(0,0,0,.5);transition:transform .15s}
+a.card:active{transform:scale(.97);border-color:#38bdf8}
+.ico{width:58px;height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0}
+.c1 .ico{background:linear-gradient(135deg,#769656,#4b6432);box-shadow:0 6px 16px rgba(118,150,86,.4)}
+.c2 .ico{background:linear-gradient(135deg,#10b981,#047857);box-shadow:0 6px 16px rgba(16,185,129,.4)}
+.info h2{font-size:20px;font-weight:800;margin-bottom:3px}
+.info p{font-size:13px;color:#94a3b8;line-height:1.35}
+.pill{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.08);color:#e2e8f0}
 </style>
 </head>
 <body>
-<h1>CHESS & SNAKE</h1>
-<p class="sub">Pick a classic game to play</p>
+<div class="bg"></div><div class="glow"></div>
+<div class="badge">ARCADE EDITION</div>
+<h1>LEO'S ARENA</h1>
+<p class="sub">Select a classic game to challenge yourself or a friend</p>
 <div class="grid">
-  <a class="card" href="chess.html"><h2 style="color:#fbbf24">♔ Original Chess</h2><p>Play full chess against AI or a friend on one screen.</p></a>
-  <a class="card" href="snake.html"><h2 style="color:#34d399">🐍 Classic Snake</h2><p>Retro arcade snake with swipe & D-pad controls.</p></a>
+  <a class="card c1" href="chess.html">
+    <div class="ico">♞</div>
+    <div class="info"><h2>Grandmaster Chess</h2><p>Pro green-and-cream board, sound FX, captured pieces & Smart Bot.</p><span class="pill">VS AI • 2 PLAYER</span></div>
+  </a>
+  <a class="card c2" href="snake.html">
+    <div class="ico">🍎</div>
+    <div class="info"><h2>Turbo Snake</h2><p>Smooth slithering animation, grass arena, Portal walls & High Scores.</p><span class="pill" id="hi">BEST: 0</span></div>
+  </a>
 </div>
+<script>document.getElementById("hi").textContent="BEST SCORE: "+(localStorage.getItem("leo_snake_hi")||0);</script>
 </body>
 </html>
