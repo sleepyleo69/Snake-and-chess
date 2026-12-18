@@ -3,48 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Classic Chess</title>
+<title>Grandmaster Chess</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0b0f19;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;user-select:none}
-header{width:100%;max-width:440px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937}
-h1{font-size:20px;color:#fbbf24}
-a,button{background:#1e293b;color:#fff;border:1px solid #334155;padding:8px 12px;border-radius:8px;font-weight:700;text-decoration:none;font-size:13px}
-#bar{width:360px;max-width:94vw;display:flex;justify-content:space-between;align-items:center;margin:12px 0;font-weight:700;font-size:14px}
-#board{display:grid;grid-template-columns:repeat(8,1fr);width:360px;height:360px;max-width:94vw;max-height:94vw;border:3px solid #334155;border-radius:8px;overflow:hidden}
-.sq{display:flex;justify-content:center;align-items:center;font-size:32px;cursor:pointer}
-.l{background:#cbd5e1;color:#0f172a}.d{background:#475569;color:#0f172a}
-.sel{background:#38bdf8!important}.hint{box-shadow:inset 0 0 0 4px #fbbf24}
+body{background:#161512;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;user-select:none;padding:12px}
+header{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+h1{font-size:19px;font-weight:800;color:#81b64c}
+a,button{background:#262421;color:#fff;border:1px solid #3d3a35;padding:7px 12px;border-radius:8px;font-weight:700;text-decoration:none;font-size:13px}
+.panel{width:100%;max-width:420px;background:#262421;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:700}
+.caps{min-height:20px;font-size:16px;letter-spacing:1px;color:#cbd5e1}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:420px;height:420px;max-width:94vw;max-height:94vw;border-radius:8px;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.65)}
+.sq{display:flex;justify-content:center;align-items:center;font-size:36px;position:relative;cursor:pointer}
+.l{background:#ebecd0}.d{background:#739552}
+.last{background:#f5f682!important}
+.wP{color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.65)}.bP{color:#18181b;text-shadow:0 1px 1px rgba(255,255,255,.35)}
+.dot::after{content:"";width:28%;height:28%;background:rgba(0,0,0,.22);border-radius:50%;position:absolute}
+.cap::after{content:"";width:84%;height:84%;border:4px solid rgba(0,0,0,.24);border-radius:50%;position:absolute}
+.ctrls{width:100%;max-width:420px;display:flex;gap:8px;margin-top:10px}
+.ctrls button{flex:1;padding:10px;background:#262421}
 </style>
 </head>
 <body>
-<header><h1>CHESS</h1><a href="index.html">← Menu</a></header>
-<div id="bar">
-  <span id="st">White's Turn</span>
-  <div>
-    <button id="md" onclick="vsAI=!vsAI;reset()">Mode: vs AI</button>
-    <button onclick="reset()">Reset</button>
-  </div>
-</div>
+<header><h1>♞ GRANDMASTER CHESS</h1><a href="index.html">← Arena</a></header>
+<div class="panel"><span>Black Bot</span><span class="caps" id="capW"></span></div>
 <div id="board"></div>
+<div class="panel" style="margin-top:8px"><span id="st" style="color:#81b64c">Your Turn (White)</span><span class="caps" id="capB"></span></div>
+<div class="ctrls">
+  <button id="md" onclick="mode=(mode+1)%3;reset()">Bot: Hard</button>
+  <button onclick="reset()">New Match</button>
+</div>
 <script>
 const bd=document.getElementById("board"),st=document.getElementById("st"),md=document.getElementById("md");
-const uni={r:"♜",n:"♞",b:"♝",q:"♛",k:"♚",p:"♟",R:"♖",N:"♘",B:"♗",Q:"♕",K:"♔",P:"♙"};
-const val={p:1,n:3,b:3,r:5,q:9,k:99};
-let b=[],turn="w",sel=null,moves=[],vsAI=true,over=false;
+const uni={r:"♜",n:"♞",b:"♝",q:"♛",k:"♚",p:"♟",R:"♜",N:"♞",B:"♝",Q:"♛",K:"♚",P:"♟"};
+const val={p:10,n:30,b:32,r:50,q:90,k:900},modes=["Bot: Hard","Bot: Easy","2 Players"];
+let b=[],turn="w",sel=null,moves=[],last=null,mode=0,over=false,cw=[],cb=[];
 const isW=p=>p&&p===p.toUpperCase(),isB=p=>p&&p===p.toLowerCase();
 const own=(p,t)=>t==="w"?isW(p):isB(p),opp=(p,t)=>t==="w"?isB(p):isW(p);
+function beep(f){try{let a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.07);}catch(e){}}
 function reset(){
   b=["rnbqkbnr","pppppppp","........","........","........","........","PPPPPPPP","RNBQKBNR"].map(r=>r.split("").map(c=>c==="."?"":c));
-  turn="w";sel=null;moves=[];over=false;md.textContent=vsAI?"Mode: vs AI":"Mode: 2P";st.textContent="White's Turn";draw();
+  turn="w";sel=null;moves=[];last=null;over=false;cw=[];cb=[];
+  md.textContent=modes[mode];st.textContent="Your Turn (White)";draw();
 }
-function getMoves(r,c,t){
-  let p=b[r][c],res=[],k=p.toLowerCase();
-  const add=(nr,nc)=>{if(nr>=0&&nr<8&&nc>=0&&nc<8&&!own(b[nr][nc],t)){res.push([nr,nc]);return !b[nr][nc];}return false;};
+function getMoves(r,c,t,bdState=b){
+  let p=bdState[r][c],res=[],k=p.toLowerCase();
+  const add=(nr,nc)=>{if(nr>=0&&nr<8&&nc>=0&&nc<8&&!own(bdState[nr][nc],t)){res.push([nr,nc]);return !bdState[nr][nc];}return false;};
   if(k==="p"){
-    let dir=t==="w"?-1:1,start=t==="w"?6:1;
-    if(r+dir>=0&&r+dir<8&&!b[r+dir][c]){res.push([r+dir,c]);if(r===start&&!b[r+2*dir][c])res.push([r+2*dir,c]);}
-    [-1,1].forEach(dc=>{if(c+dc>=0&&c+dc<8&&opp(b[r+dir]?.[c+dc],t))res.push([r+dir,c+dc]);});
+    let d=t==="w"?-1:1,s=t==="w"?6:1;
+    if(r+d>=0&&r+d<8&&!bdState[r+d][c]){res.push([r+d,c]);if(r===s&&!bdState[r+2*d][c])res.push([r+2*d,c]);}
+    [-1,1].forEach(dc=>{if(c+dc>=0&&c+dc<8&&opp(bdState[r+d]?.[c+dc],t))res.push([r+d,c+dc]);});
   }
   if(k==="n")[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr,dc])=>add(r+dr,c+dc));
   if(k==="k")for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)add(r+dr,c+dc);
@@ -54,17 +61,23 @@ function getMoves(r,c,t){
 }
 function move(r1,c1,r2,c2){
   let p=b[r1][c1],cap=b[r2][c2];
-  b[r2][c2]=p;b[r1][c1]="";
+  if(cap){(isW(cap)?cw:cb).push(uni[cap]);beep(220);}else beep(440);
+  b[r2][c2]=p;b[r1][c1]="";last=[[r1,c1],[r2,c2]];
   if(p==="P"&&r2===0)b[r2][c2]="Q";
   if(p==="p"&&r2===7)b[r2][c2]="q";
-  if(cap.toLowerCase()==="k"){over=true;st.textContent=(turn==="w"?"White":"Black")+" Wins!";draw();return;}
-  turn=turn==="w"?"b":"w";st.textContent=(turn==="w"?"White":"Black")+"'s Turn";draw();
-  if(!over&&vsAI&&turn==="b")setTimeout(aiTurn,260);
+  if(cap.toLowerCase()==="k"){over=true;st.textContent=(turn==="w"?"White":"Black")+" Wins by Capture!";draw();return;}
+  turn=turn==="w"?"b":"w";st.textContent=turn==="w"?"White's Turn":"Black's Turn";draw();
+  if(!over&&mode<2&&turn==="b")setTimeout(aiTurn,280);
 }
 function aiTurn(){
   let all=[];
   for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(isB(b[r][c]))getMoves(r,c,"b").forEach(([nr,nc])=>{
-    let sc=(b[nr][nc]?val[b[nr][nc].toLowerCase()]*10:0)+Math.random();
+    let sc=(b[nr][nc]?val[b[nr][nc].toLowerCase()]:0)+(nr>2&&nr<5&&nc>2&&nc<5?2:0)+Math.random()*3;
+    if(mode===0){
+      let sim=b.map(row=>[...row]);sim[nr][nc]=sim[r][c];sim[r][c]="";
+      for(let wr=0;wr<8;wr++)for(let wc=0;wc<8;wc++)if(isW(sim[wr][wc]))
+        getMoves(wr,wc,"w",sim).forEach(([tr,tc])=>{if(sim[tr][tc]&&isB(sim[tr][tc]))sc-=val[sim[tr][tc].toLowerCase()]*.8;});
+    }
     all.push({r,c,nr,nc,sc});
   });
   if(!all.length){over=true;st.textContent="Stalemate!";return;}
@@ -72,14 +85,18 @@ function aiTurn(){
 }
 function draw(){
   bd.innerHTML="";
+  document.getElementById("capW").textContent=cw.join("");
+  document.getElementById("capB").textContent=cb.join("");
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-    let d=document.createElement("div");
-    d.className="sq "+((r+c)%2?"d":"l")+(sel&&sel[0]===r&&sel[1]===c?" sel":"")+(moves.some(m=>m[0]===r&&m[1]===c)?" hint":"");
-    d.textContent=uni[b[r][c]]||"";
+    let d=document.createElement("div"),p=b[r][c];
+    let isLast=last&&((last[0][0]===r&&last[0][1]===c)||(last[1][0]===r&&last[1][1]===c));
+    let isMove=moves.some(m=>m[0]===r&&m[1]===c);
+    d.className="sq "+((r+c)%2?"d":"l")+(isLast||(sel&&sel[0]===r&&sel[1]===c)?" last":"")+(isMove?(p?" cap":" dot"):"");
+    if(p){let s=document.createElement("span");s.className=isW(p)?"wP":"bP";s.textContent=uni[p];d.appendChild(s);}
     d.onclick=()=>{
-      if(over||(vsAI&&turn==="b"))return;
-      if(moves.some(m=>m[0]===r&&m[1]===c)){let[sr,sc]=sel;sel=null;moves=[];move(sr,sc,r,c);return;}
-      if(own(b[r][c],turn)){sel=[r,c];moves=getMoves(r,c,turn);}else{sel=null;moves=[];}
+      if(over||(mode<2&&turn==="b"))return;
+      if(isMove){let[sr,sc]=sel;sel=null;moves=[];move(sr,sc,r,c);return;}
+      if(own(p,turn)){sel=[r,c];moves=getMoves(r,c,turn);}else{sel=null;moves=[];}
       draw();
     };
     bd.appendChild(d);
