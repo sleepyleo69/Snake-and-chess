@@ -3,52 +3,102 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Classic Snake</title>
+<title>Turbo Snake</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0b0f19;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;user-select:none;touch-action:none}
-header{width:100%;max-width:440px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937}
-h1{font-size:20px;color:#34d399}
-a,button{background:#1e293b;color:#fff;border:1px solid #334155;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;font-size:14px}
-#hud{width:360px;max-width:92vw;display:flex;justify-content:space-between;margin:14px 0 10px;font-weight:700}
-canvas{background:#111827;border:2px solid #1f2937;border-radius:12px;max-width:92vw}
-.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;margin-top:14px}
-.pad button{height:54px;font-size:20px}
+body{background:#1e2915;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;user-select:none;touch-action:none;padding:12px}
+header{width:100%;max-width:400px;background:#4a752c;padding:10px 14px;border-radius:12px 12px 0 0;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+a,button{background:#3a5c22;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:700;text-decoration:none;font-size:13px}
+canvas{border:10px solid #578a34;border-top:none;border-radius:0 0 14px 14px;max-width:94vw;box-shadow:0 16px 32px rgba(0,0,0,.5)}
+.bar{width:100%;max-width:400px;display:flex;gap:8px;margin-top:10px}
+.bar button{flex:1;padding:10px;background:#2d471b}
+p{margin-top:8px;color:#a3e635;font-size:12px;font-weight:600}
 </style>
 </head>
 <body>
-<header><h1>SNAKE</h1><a href="index.html">← Menu</a></header>
-<div id="hud"><span id="sc">Score: 0</span><button onclick="init()">Restart</button></div>
-<canvas id="c" width="360" height="360"></canvas>
-<div class="pad">
-  <div></div><button onclick="turn(0,-1)">▲</button><div></div>
-  <button onclick="turn(-1,0)">◀</button><button onclick="turn(0,1)">▼</button><button onclick="turn(1,0)">▶</button>
+<header>
+  <span>🍎 <b id="sc">0</b> &nbsp; 🏆 <b id="hi">0</b></span>
+  <a href="index.html">← Arena</a>
+</header>
+<canvas id="c" width="380" height="380"></canvas>
+<div class="bar">
+  <button id="wm" onclick="portal=!portal;init()">Walls: Solid</button>
+  <button id="sp" onclick="fast=!fast;init()">Speed: Normal</button>
+  <button onclick="init()">Restart</button>
 </div>
+<p>Swipe anywhere on the grass to steer</p>
 <script>
-const c=document.getElementById("c"),x=c.getContext("2d"),sc=document.getElementById("sc");
-let s,d,nd,fd,score,dead,loop,sx=0,sy=0;
-function turn(nx,ny){if(nx!==-d.x||ny!==-d.y)nd={x:nx,y:ny};}
+const c=document.getElementById("c"),x=c.getContext("2d"),scEl=document.getElementById("sc"),hiEl=document.getElementById("hi");
+const G=19,S=20;
+let snake,prev,dir,nextDir,apple,score,dead,portal=false,fast=false,lastT=0,prog=0,sx=0,sy=0;
+function turn(nx,ny){if(nx!==-dir.x||ny!==-dir.y)nextDir={x:nx,y:ny};}
 c.onpointerdown=e=>{if(dead)init();sx=e.clientX;sy=e.clientY;};
-c.onpointermove=e=>{if(!sx)return;let dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>20){Math.abs(dx)>Math.abs(dy)?turn(dx>0?1:-1,0):turn(0,dy>0?1:-1);sx=0;}};
+c.onpointermove=e=>{if(!sx)return;let dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>18){Math.abs(dx)>Math.abs(dy)?turn(dx>0?1:-1,0):turn(0,dy>0?1:-1);sx=0;}};
 window.onkeydown=e=>{if(e.key==="ArrowUp")turn(0,-1);if(e.key==="ArrowDown")turn(0,1);if(e.key==="ArrowLeft")turn(-1,0);if(e.key==="ArrowRight")turn(1,0);};
-function init(){
-  clearInterval(loop);s=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];d={x:1,y:0};nd=d;score=0;dead=0;
-  sc.textContent="Score: 0";fd={x:14,y:9};
-  loop=setInterval(()=>{
-    if(dead)return;d=nd;let h={x:s[0].x+d.x,y:s[0].y+d.y};
-    if(h.x<0||h.x>17||h.y<0||h.y>17||s.some(p=>p.x===h.x&&p.y===h.y)){
-      dead=1;x.fillStyle="rgba(11,15,25,.8)";x.fillRect(0,0,360,360);x.fillStyle="#fff";x.textAlign="center";
-      x.font="bold 26px sans-serif";x.fillText("GAME OVER",180,175);x.font="14px sans-serif";x.fillText("Tap board or Restart",180,205);return;
-    }
-    s.unshift(h);
-    if(h.x===fd.x&&h.y===fd.y){score+=10;sc.textContent="Score: "+score;fd={x:Math.floor(Math.random()*18),y:Math.floor(Math.random()*18)};}
-    else s.pop();
-    x.fillStyle="#111827";x.fillRect(0,0,360,360);
-    x.fillStyle="#f43f5e";x.fillRect(fd.x*20+2,fd.y*20+2,16,16);
-    s.forEach((p,i)=>{x.fillStyle=i?"#10b981":"#34d399";x.fillRect(p.x*20+1,p.y*20+1,18,18);});
-  },130);
+function spawnApple(){
+  do{apple={x:Math.floor(Math.random()*G),y:Math.floor(Math.random()*G)};}
+  while(snake.some(s=>s.x===apple.x&&s.y===apple.y));
 }
-init();
+function init(){
+  snake=[{x:6,y:9},{x:5,y:9},{x:4,y:9}];prev=snake.map(s=>({...s}));
+  dir={x:1,y:0};nextDir=dir;score=0;dead=false;prog=0;
+  scEl.textContent=0;hiEl.textContent=localStorage.getItem("leo_snake_hi")||0;
+  document.getElementById("wm").textContent=portal?"Walls: Portal":"Walls: Solid";
+  document.getElementById("sp").textContent=fast?"Speed: Turbo":"Speed: Normal";
+  spawnApple();
+}
+function step(){
+  prev=snake.map(s=>({...s}));dir=nextDir;
+  let h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(portal){h.x=(h.x+G)%G;h.y=(h.y+G)%G;}
+  else if(h.x<0||h.x>=G||h.y<0||h.y>=G){dead=true;return;}
+  if(snake.some(s=>s.x===h.x&&s.y===h.y)){dead=true;return;}
+  snake.unshift(h);
+  if(h.x===apple.x&&h.y===apple.y){
+    score++;scEl.textContent=score;
+    let hi=Math.max(score,Number(localStorage.getItem("leo_snake_hi")||0));
+    localStorage.setItem("leo_snake_hi",hi);hiEl.textContent=hi;
+    prev.push({...prev[prev.length-1]});spawnApple();
+  }else snake.pop();
+}
+function loop(t){
+  let dt=t-lastT;lastT=t;
+  let rate=fast?85:125;
+  if(!dead){prog+=dt/rate;while(prog>=1&&!dead){prog-=1;step();}}
+  for(let r=0;r<G;r++)for(let col=0;col<G;col++){
+    x.fillStyle=(r+col)%2?"#a2d149":"#aad751";x.fillRect(col*S,r*S,S,S);
+  }
+  // Apple
+  let ax=apple.x*S+10,ay=apple.y*S+11;
+  x.fillStyle="#e53935";x.beginPath();x.arc(ax,ay,8,0,7);x.fill();
+  x.fillStyle="#66bb6a";x.beginPath();x.ellipse(ax+3,ay-8,4,2,-.5,0,7);x.fill();
+  // Smooth Snake
+  let p=dead?1:Math.min(1,prog);
+  for(let i=snake.length-1;i>=0;i--){
+    let cur=snake[i],prv=prev[i]||cur;
+    let dx=cur.x-prv.x,dy=cur.y-prv.y;
+    if(Math.abs(dx)>1)dx=0;if(Math.abs(dy)>1)dy=0;
+    let cx=(prv.x+dx*p)*S+10,cy=(prv.y+dy*p)*S+10;
+    x.fillStyle=i===0?"#2563eb":"#3b82f6";
+    x.beginPath();x.arc(cx,cy,i===0?9.5:8.5,0,7);x.fill();
+    if(i===0){
+      x.fillStyle="#fff";
+      x.beginPath();x.arc(cx+dir.y*4+dir.x*3,cy+dir.x*4+dir.y*3,2.6,0,7);x.fill();
+      x.beginPath();x.arc(cx-dir.y*4+dir.x*3,cy-dir.x*4+dir.y*3,2.6,0,7);x.fill();
+      x.fillStyle="#000";
+      x.beginPath();x.arc(cx+dir.y*4+dir.x*4,cy+dir.x*4+dir.y*4,1.3,0,7);x.fill();
+      x.beginPath();x.arc(cx-dir.y*4+dir.x*4,cy-dir.x*4+dir.y*4,1.3,0,7);x.fill();
+    }
+  }
+  if(dead){
+    x.fillStyle="rgba(15,23,42,.75)";x.fillRect(0,0,380,380);
+    x.fillStyle="#fff";x.textAlign="center";x.font="900 28px system-ui";
+    x.fillText("GAME OVER",190,180);x.font="600 15px system-ui";x.fillStyle="#a3e635";
+    x.fillText("Tap grass to play again",190,212);
+  }
+  requestAnimationFrame(loop);
+}
+init();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
