@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Classic Chess</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0f19;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;user-select:none}
+header{width:100%;max-width:440px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937}
+h1{font-size:20px;color:#fbbf24}
+a,button{background:#1e293b;color:#fff;border:1px solid #334155;padding:8px 12px;border-radius:8px;font-weight:700;text-decoration:none;font-size:13px}
+#bar{width:360px;max-width:94vw;display:flex;justify-content:space-between;align-items:center;margin:12px 0;font-weight:700;font-size:14px}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:360px;height:360px;max-width:94vw;max-height:94vw;border:3px solid #334155;border-radius:8px;overflow:hidden}
+.sq{display:flex;justify-content:center;align-items:center;font-size:32px;cursor:pointer}
+.l{background:#cbd5e1;color:#0f172a}.d{background:#475569;color:#0f172a}
+.sel{background:#38bdf8!important}.hint{box-shadow:inset 0 0 0 4px #fbbf24}
+</style>
+</head>
+<body>
+<header><h1>CHESS</h1><a href="index.html">← Menu</a></header>
+<div id="bar">
+  <span id="st">White's Turn</span>
+  <div>
+    <button id="md" onclick="vsAI=!vsAI;reset()">Mode: vs AI</button>
+    <button onclick="reset()">Reset</button>
+  </div>
+</div>
+<div id="board"></div>
+<script>
+const bd=document.getElementById("board"),st=document.getElementById("st"),md=document.getElementById("md");
+const uni={r:"♜",n:"♞",b:"♝",q:"♛",k:"♚",p:"♟",R:"♖",N:"♘",B:"♗",Q:"♕",K:"♔",P:"♙"};
+const val={p:1,n:3,b:3,r:5,q:9,k:99};
+let b=[],turn="w",sel=null,moves=[],vsAI=true,over=false;
+const isW=p=>p&&p===p.toUpperCase(),isB=p=>p&&p===p.toLowerCase();
+const own=(p,t)=>t==="w"?isW(p):isB(p),opp=(p,t)=>t==="w"?isB(p):isW(p);
+function reset(){
+  b=["rnbqkbnr","pppppppp","........","........","........","........","PPPPPPPP","RNBQKBNR"].map(r=>r.split("").map(c=>c==="."?"":c));
+  turn="w";sel=null;moves=[];over=false;md.textContent=vsAI?"Mode: vs AI":"Mode: 2P";st.textContent="White's Turn";draw();
+}
+function getMoves(r,c,t){
+  let p=b[r][c],res=[],k=p.toLowerCase();
+  const add=(nr,nc)=>{if(nr>=0&&nr<8&&nc>=0&&nc<8&&!own(b[nr][nc],t)){res.push([nr,nc]);return !b[nr][nc];}return false;};
+  if(k==="p"){
+    let dir=t==="w"?-1:1,start=t==="w"?6:1;
+    if(r+dir>=0&&r+dir<8&&!b[r+dir][c]){res.push([r+dir,c]);if(r===start&&!b[r+2*dir][c])res.push([r+2*dir,c]);}
+    [-1,1].forEach(dc=>{if(c+dc>=0&&c+dc<8&&opp(b[r+dir]?.[c+dc],t))res.push([r+dir,c+dc]);});
+  }
+  if(k==="n")[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr,dc])=>add(r+dr,c+dc));
+  if(k==="k")for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)add(r+dr,c+dc);
+  if(k==="r"||k==="q")[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc])=>{for(let i=1;i<8;i++)if(!add(r+dr*i,c+dc*i))break;});
+  if(k==="b"||k==="q")[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dr,dc])=>{for(let i=1;i<8;i++)if(!add(r+dr*i,c+dc*i))break;});
+  return res;
+}
+function move(r1,c1,r2,c2){
+  let p=b[r1][c1],cap=b[r2][c2];
+  b[r2][c2]=p;b[r1][c1]="";
+  if(p==="P"&&r2===0)b[r2][c2]="Q";
+  if(p==="p"&&r2===7)b[r2][c2]="q";
+  if(cap.toLowerCase()==="k"){over=true;st.textContent=(turn==="w"?"White":"Black")+" Wins!";draw();return;}
+  turn=turn==="w"?"b":"w";st.textContent=(turn==="w"?"White":"Black")+"'s Turn";draw();
+  if(!over&&vsAI&&turn==="b")setTimeout(aiTurn,260);
+}
+function aiTurn(){
+  let all=[];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(isB(b[r][c]))getMoves(r,c,"b").forEach(([nr,nc])=>{
+    let sc=(b[nr][nc]?val[b[nr][nc].toLowerCase()]*10:0)+Math.random();
+    all.push({r,c,nr,nc,sc});
+  });
+  if(!all.length){over=true;st.textContent="Stalemate!";return;}
+  all.sort((a,z)=>z.sc-a.sc);let m=all[0];move(m.r,m.c,m.nr,m.nc);
+}
+function draw(){
+  bd.innerHTML="";
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    let d=document.createElement("div");
+    d.className="sq "+((r+c)%2?"d":"l")+(sel&&sel[0]===r&&sel[1]===c?" sel":"")+(moves.some(m=>m[0]===r&&m[1]===c)?" hint":"");
+    d.textContent=uni[b[r][c]]||"";
+    d.onclick=()=>{
+      if(over||(vsAI&&turn==="b"))return;
+      if(moves.some(m=>m[0]===r&&m[1]===c)){let[sr,sc]=sel;sel=null;moves=[];move(sr,sc,r,c);return;}
+      if(own(b[r][c],turn)){sel=[r,c];moves=getMoves(r,c,turn);}else{sel=null;moves=[];}
+      draw();
+    };
+    bd.appendChild(d);
+  }
+}
+reset();
+</script>
+</body>
+</html>
