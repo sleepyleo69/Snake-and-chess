@@ -6,158 +6,229 @@
 <title>LEO OS</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#070508;color:#fff;font-family:system-ui,-apple-system,sans-serif;height:100vh;overflow:hidden;user-select:none;position:relative}
-.wall{position:fixed;inset:0;background:radial-gradient(circle at 48% 36%,#ff3b3b 0%,#991b1b 24%,#2a080d 55%,#050406 88%);z-index:-3;transition:background .4s}
-.sil{position:fixed;right:10%;bottom:0;width:340px;height:82vh;background:radial-gradient(circle at 50% 24%,#09070a 16%,transparent 16.5%),radial-gradient(ellipse at 52% 68%,#09070a 36%,transparent 36.5%);opacity:.92;z-index:-2;pointer-events:none;filter:drop-shadow(0 0 28px rgba(255,60,60,.45))}
-.wm{position:fixed;right:18px;bottom:92px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:32px;font-weight:900;letter-spacing:10px;color:rgba(255,255,255,.18);pointer-events:none;z-index:-1}
-.clk{position:fixed;top:14%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:-1}
-.clk h1{font-size:clamp(54px,11vw,88px);font-weight:900;line-height:.92;letter-spacing:-2px;color:rgba(255,255,255,.32)}
-.clk p{font-size:14px;font-weight:800;letter-spacing:3px;color:rgba(255,180,180,.45);margin-top:6px}
-.desk{padding:22px 18px;display:grid;grid-template-columns:repeat(3,82px);gap:18px 12px;max-width:300px}
-.app{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-decoration:none;color:#fff}
-.app:active .ic{transform:scale(.9)}
-.ic{width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;box-shadow:0 8px 18px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);transition:transform .12s}
+body{background:#050306;color:#fff;font-family:system-ui,-apple-system,sans-serif;height:100vh;overflow:hidden;user-select:none;position:relative}
+#boot{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#450a0a 0%,#140407 55%,#040204 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;transition:opacity .4s,visibility .4s;padding:24px;text-align:center}
+#boot.hide{opacity:0;visibility:hidden;pointer-events:none}
+.btag{font-size:12px;font-weight:800;letter-spacing:4px;color:#f87171;margin-bottom:10px}
+#boot h1{font-size:clamp(34px,8vw,58px);font-weight:900;letter-spacing:2px;text-shadow:0 0 30px rgba(239,68,68,.75);margin-bottom:10px}
+#boot p{color:#a1a1aa;font-size:14px;margin-bottom:28px}
+.ebtn{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:2px solid rgba(255,255,255,.35);padding:15px 42px;border-radius:99px;font-size:18px;font-weight:900;letter-spacing:1px;box-shadow:0 0 32px rgba(239,68,68,.65);cursor:pointer}
+.wall{position:fixed;inset:0;background:radial-gradient(circle at 16% 24%,rgba(239,68,68,.62),transparent 38%),radial-gradient(circle at 54% 40%,#dc2626 0%,#7f1d1d 22%,#24060b 52%,#050306 85%);z-index:-4}
+.hero{position:fixed;right:2%;bottom:0;height:88vh;width:auto;max-width:85vw;z-index:-2;pointer-events:none;filter:drop-shadow(0 0 28px rgba(255,40,40,.45))}
+.wm{position:fixed;right:14px;bottom:84px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:26px;font-weight:900;letter-spacing:10px;color:rgba(255,255,255,.22);pointer-events:none;z-index:-1}
+.clk{position:fixed;top:8%;left:48%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:-3}
+.clk h1{font-size:clamp(58px,12vw,92px);font-weight:900;line-height:.88;letter-spacing:-2px;color:rgba(255,255,255,.24)}
+.clk p{font-size:12px;font-weight:800;letter-spacing:3px;color:rgba(255,150,150,.38);margin-top:6px}
+.desk{padding:16px 14px;display:grid;grid-template-columns:repeat(2,84px);gap:14px 18px;max-width:220px;max-height:calc(100vh - 78px);overflow-y:auto}
+.app{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.app:active .ic{transform:scale(.88)}
+.ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.ic svg{width:38px;height:38px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.8))}
 .app span{font-size:11px;font-weight:700;text-shadow:0 1px 4px #000}
-.dock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(15,15,20,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:8px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.7);z-index:20}
-.dock .dic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
-.dock .dic:active{transform:scale(.88)}
-.win{position:fixed;inset:16px 16px 76px 16px;max-width:680px;margin:auto;background:rgba(14,14,18,.94);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18);border-radius:20px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.85);z-index:30}
+.dock{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(12,12,16,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:7px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,.85);z-index:20}
+.dic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dic svg{width:22px;height:22px}
+.sep{width:1px;height:22px;background:rgba(255,255,255,.16)}
+.win{position:fixed;inset:14px 14px 72px 14px;max-width:700px;margin:auto;background:rgba(12,12,16,.96);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.18);border-radius:18px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.92);z-index:30}
 .wbar{background:rgba(255,255,255,.06);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.1);font-weight:800;font-size:14px}
 .wcls{background:#ef4444;border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer}
 .wbody{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column}
-.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:300px;width:100%;margin:auto}
-.cdisp{grid-column:span 4;background:#09090d;padding:14px;border-radius:12px;text-align:right;font-size:28px;font-weight:800;min-height:58px;border:1px solid #27272a}
-.calc button{background:#1f1f26;border:none;color:#fff;padding:16px;border-radius:12px;font-size:18px;font-weight:800}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gcard{background:#18181f;border:1px solid #272730;border-radius:14px;padding:18px;text-align:center;text-decoration:none;color:#fff;font-weight:800}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:290px;width:100%;margin:auto}
+.cdisp{grid-column:span 4;background:#08080b;padding:14px;border-radius:12px;text-align:right;font-size:26px;font-weight:800;border:1px solid #27272a}
+.calc button{background:#1c1c24;border:none;color:#fff;padding:15px;border-radius:12px;font-size:18px;font-weight:800}
 .calc button.op{background:#dc2626}
-textarea.note{flex:1;background:#09090d;color:#f4f4f5;border:1px solid #27272a;border-radius:12px;padding:14px;font-size:15px;resize:none;outline:none}
+textarea.box{flex:1;background:#08080b;color:#f4f4f5;border:1px solid #27272a;border-radius:12px;padding:12px;font-size:14px;font-family:monospace;resize:none;outline:none}
 .term{flex:1;background:#050507;color:#4ade80;font-family:monospace;padding:12px;border-radius:12px;font-size:13px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
 .term input{background:transparent;border:none;color:#fff;font-family:monospace;font-size:13px;outline:none;flex:1}
+.spbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.spbar button{background:#18181f;border:1px solid #272730;color:#fff;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800}
+.spbar button.on{background:#1db954;color:#000;border-color:#1db954}
 </style>
 </head>
 <body>
+<div id="boot">
+  <div class="btag">SYSTEM READY • V3.0</div>
+  <h1>WELCOME TO LEO OS</h1>
+  <p>Games, Spotify, Calculator, Terminal & Study AI in one web desktop</p>
+  <button class="ebtn" onclick="enterOS()">Enter Website</button>
+</div>
 <div class="wall" id="wall"></div>
-<div class="sil"></div>
+<svg class="hero" viewBox="0 0 320 520">
+  <circle cx="145" cy="165" r="88" fill="#ff5555" opacity=".42"/>
+  <path d="M75 520c8-120 32-205 85-252 24-20 62-16 82 12 26 36 38 118 44 240z" fill="#08060a"/>
+  <path d="M148 282c-26-20-36-58-22-94 14-34 52-46 84-28 28 16 38 52 24 86-12 28-50 50-86 36z" fill="#0c0910"/>
+  <path d="M116 184l-18-26 28 8 10-28 18 22 22-26 10 28 30-14-10 28 26 6-22 18z" fill="#fca5a5" opacity=".82"/>
+  <circle cx="138" cy="204" r="11" fill="#050407" stroke="#f87171" stroke-width="2"/>
+  <circle cx="174" cy="201" r="11" fill="#050407" stroke="#f87171" stroke-width="2"/>
+  <line x1="149" y1="203" x2="163" y2="202" stroke="#f87171" stroke-width="2.5"/>
+</svg>
 <div class="wm">LEO OS</div>
-<div class="clk"><h1 id="time">12:00<br>PM</h1><p id="date">LEO EDITION</p></div>
-
-<div class="desk">
-  <a class="app" href="chess.html"><div class="ic" style="background:linear-gradient(135deg,#22c55e,#15803d)">♞</div><span>Chess</span></a>
-  <a class="app" href="snake.html"><div class="ic" style="background:linear-gradient(135deg,#ef4444,#b91c1c)">🍎</div><span>Snake</span></a>
-  <div class="app" onclick="openApp('note')"><div class="ic" style="background:linear-gradient(135deg,#38bdf8,#0284c7)">📝</div><span>Notepad</span></div>
-  <div class="app" onclick="openApp('calc')"><div class="ic" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🧮</div><span>Calculator</span></div>
-  <div class="app" onclick="openApp('ai')"><div class="ic" style="background:linear-gradient(135deg,#10b981,#047857)">🤖</div><span>Study AI</span></div>
-  <div class="app" onclick="openApp('term')"><div class="ic" style="background:#18181b;color:#4ade80">&gt;_</div><span>Terminal</span></div>
-  <div class="app" onclick="openApp('web')"><div class="ic" style="background:linear-gradient(135deg,#6366f1,#4338ca)">🌐</div><span>Browser</span></div>
-  <div class="app" onclick="openApp('set')"><div class="ic" style="background:linear-gradient(135deg,#64748b,#334155)">⚙️</div><span>Settings</span></div>
-</div>
-
-<div class="dock">
-  <div class="dic" style="background:#dc2626" onclick="openApp('set')">❖</div>
-  <a class="dic" style="background:#16a34a;text-decoration:none" href="chess.html">♞</a>
-  <a class="dic" style="background:#e11d48;text-decoration:none" href="snake.html">🍎</a>
-  <div class="dic" style="background:#0284c7" onclick="openApp('note')">📝</div>
-  <div class="dic" style="background:#d97706" onclick="openApp('calc')">🧮</div>
-  <div class="dic" style="background:#059669" onclick="openApp('ai')">🤖</div>
-  <div class="dic" style="background:#18181b;color:#4ade80" onclick="openApp('term')">&gt;_</div>
-</div>
-
+<div class="clk"><h1 id="time">12:00<br>AM</h1><p id="date">FRIDAY, DECEMBER 18</p></div>
+<div class="desk" id="desk"></div>
+<div class="dock" id="dock"></div>
 <div class="win" id="win">
   <div class="wbar"><span id="wtitle">App</span><button class="wcls" onclick="closeApp()">✕</button></div>
   <div class="wbody" id="wbody"></div>
 </div>
 <script>
+function enterOS(){
+  document.getElementById("boot").classList.add("hide");
+  try{let a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=520;g.gain.value=.06;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.09);}catch(e){}
+}
+
+const ICONS={
+  games:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#16a34a"/><path d="M7 7l10 10M17 7L7 17" stroke="#052e16" stroke-width="2.8" stroke-linecap="round"/></svg>',
+  browser:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#22c55e"/><path d="M12 2a10 10 0 018.6 5H12z" fill="#ef4444"/><path d="M2.5 9l4.5 8A10 10 0 0112 2v5H6.5z" fill="#facc15"/><circle cx="12" cy="12" r="4.2" fill="#3b82f6" stroke="#fff" stroke-width="1.5"/></svg>',
+  note:'<svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3" fill="#38bdf8"/><rect x="4" y="2" width="16" height="5" rx="2" fill="#0284c7"/><path d="M8 10h8M8 14h8M8 18h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+  movies:'<svg viewBox="0 0 24 24"><path d="M5 3h3.5v18H5zm10.5 0H19v18h-3.5z" fill="#b91c1c"/><path d="M5 3h3.5L19 21h-3.5z" fill="#ef4444"/></svg>',
+  files:'<svg viewBox="0 0 24 24"><path d="M2 6a2 2 0 012-2h5l2 2h9a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" fill="#facc15"/></svg>',
+  calc:'<svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3" fill="#cbd5e1"/><rect x="6" y="4" width="12" height="5" rx="1" fill="#1e293b"/><circle cx="8" cy="12" r="1.4" fill="#1e293b"/><circle cx="12" cy="12" r="1.4" fill="#1e293b"/><circle cx="16" cy="12" r="1.4" fill="#f59e0b"/><circle cx="8" cy="16" r="1.4" fill="#1e293b"/><circle cx="12" cy="16" r="1.4" fill="#1e293b"/><circle cx="16" cy="16" r="1.4" fill="#f59e0b"/></svg>',
+  anime:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f97316"/><circle cx="13.5" cy="10.5" r="4.5" fill="#060407"/><circle cx="15" cy="9" r="2" fill="#f97316"/></svg>',
+  code:'<svg viewBox="0 0 24 24"><path d="M16 3l5 3v12l-5 3-9-7-4 3-2-2 4-3-4-3 2-2 4 3z" fill="#38bdf8"/></svg>',
+  set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="none" stroke="#fb923c" stroke-width="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="#fb923c" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  yt:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#ef4444"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>',
+  store:'<svg viewBox="0 0 24 24"><path d="M6 7V6a6 6 0 1112 0v1h3v14H3V7h3zm2 0h8V6a4 4 0 10-8 0v1z" fill="#0284c7"/><rect x="8" y="10" width="3.5" height="3.5" fill="#ef4444"/><rect x="12.5" y="10" width="3.5" height="3.5" fill="#22c55e"/><rect x="8" y="14.5" width="3.5" height="3.5" fill="#38bdf8"/><rect x="12.5" y="14.5" width="3.5" height="3.5" fill="#facc15"/></svg>',
+  music:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1db954"/><path d="M7 9.5c3.5-1 7.5-1 10.5 1M8 13c2.8-.8 6-.8 8.5.8M9 16.2c2.2-.5 4.5-.5 6.5.5" stroke="#050507" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
+  term:'<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3" fill="#27272a" stroke="#52525b"/><path d="M6 9l4 3-4 3M12 15h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
+  ai:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" stroke-dasharray="6 4"/></svg>',
+  mirrors:'<svg viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.6" stroke-linecap="round"><path d="M10 13a5 5 0 007.5.5l2-2a5 5 0 00-7-7l-1.5 1.5M14 11a5 5 0 00-7.5-.5l-2 2a5 5 0 007 7l1.5-1.5"/></svg>'
+};
+
+const APPS=[
+  {id:"games",n:"Games",ic:ICONS.games},{id:"web",n:"Browser",ic:ICONS.browser},
+  {id:"movies",n:"Movies",ic:ICONS.movies},{id:"files",n:"Files",ic:ICONS.files},
+  {id:"anime",n:"Anime",ic:ICONS.anime},{id:"code",n:"Code",ic:ICONS.code},
+  {id:"yt",n:"YouTube",ic:ICONS.yt},{id:"store",n:"Store",ic:ICONS.store},
+  {id:"music",n:"Spotify",ic:ICONS.music},{id:"term",n:"Terminal",ic:ICONS.term},
+  {id:"ai",n:"AI",ic:ICONS.ai},{id:"mirrors",n:"Mirrors",ic:ICONS.mirrors},
+  {id:"note",n:"Notepad",ic:ICONS.note},{id:"calc",n:"Calculator",ic:ICONS.calc}
+];
+
+const desk=document.getElementById("desk");
+APPS.forEach(a=>{
+  let d=document.createElement("div");d.className="app";
+  d.innerHTML=`<div class="ic">${a.ic}</div><span>${a.n}</span>`;
+  d.onclick=()=>openApp(a.id);desk.appendChild(d);
+});
+
+let muted=false;
+const dock=document.getElementById("dock");
+["set","games","movies","anime","yt","music","ai"].forEach((id,idx)=>{
+  let d=document.createElement("div");d.className="dic";
+  d.innerHTML=idx===0?'<svg viewBox="0 0 24 24" fill="#ef4444"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>':APPS.find(x=>x.id===id).ic;
+  d.onclick=()=>openApp(id);dock.appendChild(d);
+});
+dock.innerHTML+=`<div class="sep"></div><div class="dic" id="vol" onclick="muted=!muted;this.textContent=muted?'🔇':'🔊'" style="font-size:16px">🔊</div>`;
+
 function tick(){
   let d=new Date(),h=d.getHours(),m=String(d.getMinutes()).padStart(2,"0"),ap=h>=12?"PM":"AM";
   h=h%12||12;
   document.getElementById("time").innerHTML=`${h}:${m}<br>${ap}`;
-  document.getElementById("date").textContent=d.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"}).toUpperCase();
+  document.getElementById("date").textContent=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}).toUpperCase();
 }
 setInterval(tick,1000);tick();
-
 const wall=document.getElementById("wall");
-const savedBg=localStorage.getItem("leo_os_bg");
-if(savedBg)wall.style.background=savedBg;
-
 function closeApp(){document.getElementById("win").style.display="none";}
+const SPOTIFY_LISTS=[
+  {n:"Lo-Fi Beats",u:"https://spotify.com"},
+  {n:"Top Hits",u:"https://spotify.com"},
+  {n:"RapCaviar",u:"https://spotify.com"},
+  {n:"Anime Hits",u:"https://spotify.com"}
+];
+
+function loadSpotify(url){
+  let clean=url.trim();
+  if(clean.includes("https://spotify.com")&&!clean.includes("/embed/")){
+    clean=clean.replace("https://spotify.com","https://spotify.com");
+  }
+  document.getElementById("spFrame").src=clean;
+}
 
 function openApp(id){
   const w=document.getElementById("win"),t=document.getElementById("wtitle"),b=document.getElementById("wbody");
   w.style.display="flex";
+  if(id==="music"){
+    t.textContent="🎵 Spotify Player";
+    b.innerHTML=`<div class="spbar">${SPOTIFY_LISTS.map((p,i)=>`<button class="${i===0?'on':''}" onclick="document.querySelectorAll('.spbar button').forEach(x=>x.classList.remove('on'));this.classList.add('on');loadSpotify('${p.u}')">${p.n}</button>`).join("")}</div><div style="display:flex;gap:6px;margin-bottom:10px"><input id="spIn" placeholder="Paste any Spotify song or playlist link..." style="flex:1;padding:8px 12px;border-radius:10px;border:1px solid #272730;background:#08080b;color:#fff;font-size:13px"><button onclick="loadSpotify(document.getElementById('spIn').value)" style="background:#1db954;color:#000;border:none;padding:0 14px;border-radius:10px;font-weight:800">Play</button></div><iframe id="spFrame" style="border-radius:12px;border:none;flex:1;min-height:352px" src="${SPOTIFY_LISTS.at(0).u}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+  }
+  if(id==="games"){
+    t.textContent="🎮 LEO OS Games";
+    b.innerHTML=`<div class="ggrid"><a class="gcard" href="chess.html"><div style="font-size:44px;margin-bottom:8px">♞</div>Arcade Chess<div style="font-size:12px;color:#94a3b8;margin-top:4px">5 Bots • 6 Skins</div></a><a class="gcard" href="snake.html"><div style="font-size:44px;margin-bottom:8px">🍎</div>Turbo Snake<div style="font-size:12px;color:#94a3b8;margin-top:4px">Portal Mode • High Score</div></a></div>`;
+  }
   if(id==="note"){
-    t.textContent="📝 Notepad (Auto-Saves)";
-    b.innerHTML=`<textarea class="note" id="nt" placeholder="Type class notes or reminders here...">${localStorage.getItem("leo_note")||""}</textarea>`;
+    t.textContent="📝 Notepad";
+    b.innerHTML=`<textarea class="box" id="nt" placeholder="Type notes here (auto-saves)...">${localStorage.getItem("leo_note")||""}</textarea>`;
     document.getElementById("nt").oninput=e=>localStorage.setItem("leo_note",e.target.value);
   }
   if(id==="calc"){
     t.textContent="🧮 Calculator";
-    let keys=["7","8","9","/","4","5","6","*","1","2","3","-","C","0","=","+"];
-    b.innerHTML=`<div class="calc"><div class="cdisp" id="cd">0</div>${keys.map(k=>`<button class="${'/+-*='.includes(k)?'op':''}" onclick="cPress('${k}')">${k}</button>`).join("")}</div>`;
+    let ks=["7","8","9","/","4","5","6","*","1","2","3","-","C","0","=","+"];
+    b.innerHTML=`<div class="calc"><div class="cdisp" id="cd">0</div>${ks.map(k=>`<button class="${'/+-*='.includes(k)?'op':''}" onclick="cPress('${k}')">${k}</button>`).join("")}</div>`;
+  }
+  if(id==="code"){
+    t.textContent="</> HTML Live Sandbox";
+    b.innerHTML=`<textarea class="box" id="ced" style="max-height:42%"><h1>Hello from LEO OS!</h1>\n<button onclick="alert('It works!')">Tap Me</button></textarea><button onclick="document.getElementById('cprev').srcdoc=document.getElementById('ced').value" style="background:#22c55e;color:#000;border:none;padding:9px;border-radius:10px;font-weight:800;margin:8px 0">▶ Run Code</button><iframe id="cprev" style="flex:1;background:#fff;border:none;border-radius:10px"></iframe>`;
+  }
+  if(id==="files"){
+    t.textContent="📁 File Manager";
+    b.innerHTML=`<div style="display:grid;gap:8px"><div style="background:#18181f;padding:12px;border-radius:10px">📄 <b>index.html</b> — LEO OS Desktop System</div><a href="chess.html" style="background:#18181f;padding:12px;border-radius:10px;color:#38bdf8;text-decoration:none">📄 <b>chess.html</b> — Arcade Chess App</a><a href="snake.html" style="background:#18181f;padding:12px;border-radius:10px;color:#34d399;text-decoration:none">📄 <b>snake.html</b> — Turbo Snake App</a><div style="background:#18181f;padding:12px;border-radius:10px">📝 <b>saved_notes.txt</b> — ${(localStorage.getItem("leo_note")||"Empty").slice(0,40)}</div></div>`;
   }
   if(id==="ai"){
-    t.textContent="🤖 Study AI Helper";
-    b.innerHTML=`<div id="chat" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;font-size:14px"><div style="background:#1f1f26;padding:10px;border-radius:10px">Ask me a math problem (like <b>2x + 6 = 18</b> or <b>25% of 80</b>) or any school topic!</div></div><form style="display:flex;gap:8px" onsubmit="event.preventDefault();askAI(this.q.value);this.q.value=''"><input name="q" placeholder="Type question..." style="flex:1;padding:10px;border-radius:10px;border:1px solid #333;background:#09090d;color:#fff"><button style="background:#10b981;border:none;padding:0 16px;border-radius:10px;font-weight:800">Ask</button></form>`;
+    t.textContent="🤖 LEO Study AI";
+    b.innerHTML=`<div id="chat" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;font-size:14px"><div style="background:#18181f;padding:10px;border-radius:10px">Ask me an algebra equation (like <b>3x + 5 = 20</b>) or any study topic!</div></div><form style="display:flex;gap:8px" onsubmit="event.preventDefault();askAI(this.q.value);this.q.value=''"><input name="q" placeholder="Ask anything..." style="flex:1;padding:10px;border-radius:10px;border:1px solid #333;background:#08080b;color:#fff"><button style="background:#10b981;border:none;padding:0 16px;border-radius:10px;font-weight:800">Ask</button></form>`;
   }
   if(id==="term"){
-    t.textContent=">_ LEO OS Terminal";
-    b.innerHTML=`<div class="term" id="tout"><div>LEO OS v2.0 — Type <b>help</b> for commands.</div><div style="display:flex;gap:6px"><span>leo@ipad:~$</span><input id="tin" autofocus onkeydown="if(event.key==='Enter')runCmd(this.value)"></div></div>`;
+    t.textContent=">_ Terminal";
+    b.innerHTML=`<div class="term" id="tout"><div>LEO OS Kernel 3.0 — Type <b>help</b></div><div style="display:flex;gap:6px"><span>leo@os:~$</span><input id="tin" autofocus onkeydown="if(event.key==='Enter')runCmd(this.value)"></div></div>`;
   }
   if(id==="web"){
-    t.textContent="🌐 Quick Browser";
-    b.innerHTML=`<div style="display:flex;gap:8px;margin-bottom:10px"><input id="url" value="https://wikipedia.org" style="flex:1;padding:9px;border-radius:8px;border:1px solid #333;background:#09090d;color:#fff"><button onclick="document.getElementById('bf').src=document.getElementById('url').value" style="background:#4f46e5;color:#fff;border:none;padding:0 14px;border-radius:8px;font-weight:700">Go</button></div><iframe id="bf" src="https://wikipedia.org" style="flex:1;border:none;border-radius:10px;background:#fff"></iframe>`;
+    t.textContent="🌐 Browser";
+    b.innerHTML=`<div style="display:flex;gap:8px;margin-bottom:8px"><input id="url" value="https://wikipedia.org" style="flex:1;padding:8px;border-radius:8px;border:1px solid #333;background:#08080b;color:#fff"><button onclick="document.getElementById('bf').src=document.getElementById('url').value" style="background:#2563eb;color:#fff;border:none;padding:0 14px;border-radius:8px;font-weight:700">Go</button></div><iframe id="bf" src="https://wikipedia.org" style="flex:1;border:none;border-radius:10px;background:#fff"></iframe>`;
   }
-  if(id==="set"){
-    t.textContent="⚙️ Wallpaper & Theme";
-    const themes=[
-      {n:"Crimson Aura (Default)",g:"radial-gradient(circle at 48% 36%,#ff3b3b 0%,#991b1b 24%,#2a080d 55%,#050406 88%)"},
-      {n:"Cyber Electric Blue",g:"radial-gradient(circle at 48% 36%,#38bdf8 0%,#1d4ed8 28%,#0f172a 60%,#030712 90%)"},
-      {n:"Emerald Matrix",g:"radial-gradient(circle at 48% 36%,#34d399 0%,#047857 28%,#06281e 60%,#020806 90%)"},
-      {n:"Royal Purple",g:"radial-gradient(circle at 48% 36%,#c084fc 0%,#6b21a8 28%,#1e1035 60%,#06030c 90%)"}
+  if(id==="set"||id==="store"){
+    t.textContent=id==="store"?"🛍️ Theme Store":"⚙️ OS Settings";
+    const ths=[
+      {n:"Crimson Gojo Aura (Default)",g:"radial-gradient(circle at 16% 24%,rgba(239,68,68,.62),transparent 38%),radial-gradient(circle at 54% 40%,#dc2626 0%,#7f1d1d 22%,#24060b 52%,#050306 85%)"},
+      {n:"Electric Blue Void",g:"radial-gradient(circle at 46% 34%,#38bdf8 0%,#1d4ed8 22%,#0f172a 52%,#030712 85%)"},
+      {n:"Emerald Hacker",g:"radial-gradient(circle at 46% 34%,#34d399 0%,#047857 22%,#06281e 52%,#020806 85%)"},
+      {n:"Hollow Purple",g:"radial-gradient(circle at 46% 34%,#c084fc 0%,#6b21a8 22%,#1e1035 52%,#06030c 85%)"}
     ];
-    b.innerHTML=`<p style="margin-bottom:12px;color:#a1a1aa">Choose your LEO OS background aura:</p><div style="display:grid;gap:10px">${themes.map(th=>`<button onclick="setBg('${th.g}')" style="background:#1f1f26;color:#fff;border:1px solid #3f3f46;padding:14px;border-radius:12px;text-align:left;font-weight:800;cursor:pointer">${th.n}</button>`).join("")}</div>`;
+    b.innerHTML=`<div style="display:grid;gap:10px">${ths.map(x=>`<button onclick="wall.style.background='${x.g}'" style="background:#18181f;color:#fff;border:1px solid #272730;padding:14px;border-radius:12px;text-align:left;font-weight:800">🎨 Apply: ${x.n}</button>`).join("")}</div>`;
+  }
+  if(["movies","anime","yt","mirrors"].includes(id)){
+    t.textContent="🔗 Media & Mirrors Hub";
+    b.innerHTML=`<div style="display:grid;gap:10px"><a href="chess.html" style="background:#18181f;padding:14px;border-radius:12px;color:#fff;text-decoration:none;font-weight:800">♞ Mirror 1: Arcade Chess</a><a href="snake.html" style="background:#18181f;padding:14px;border-radius:12px;color:#fff;text-decoration:none;font-weight:800">🍎 Mirror 2: Turbo Snake</a><a href="https://github.io" style="background:#18181f;padding:14px;border-radius:12px;color:#38bdf8;text-decoration:none;font-weight:800">🚀 Mirror 3: Leonardo-Educational</a></div>`;
   }
 }
-
-function setBg(g){wall.style.background=g;localStorage.setItem("leo_os_bg",g);}
 
 let cExp="";
-function cPress(k){
-  const d=document.getElementById("cd");
-  if(k==="C"){cExp="";d.textContent="0";return;}
-  if(k==="="){try{cExp=String(Function("return ("+cExp+")")());d.textContent=cExp;}catch(e){d.textContent="Error";cExp="";}return;}
-  cExp+=k;d.textContent=cExp;
-}
+function cPress(k){const d=document.getElementById("cd");if(k==="C"){cExp="";d.textContent="0";return;}if(k==="="){try{cExp=String(Function("return ("+cExp+")")());d.textContent=cExp;}catch(e){d.textContent="Err";cExp="";}return;}cExp+=k;d.textContent=cExp;}
 
 async function askAI(q){
-  if(!q.trim())return;
-  const c=document.getElementById("chat");
+  if(!q.trim())return;const c=document.getElementById("chat");
   c.innerHTML+=`<div style="background:#0284c7;padding:8px 12px;border-radius:10px;align-self:flex-end">${q}</div>`;
-  let clean=q.toLowerCase().replace(/\s+/g,""),alg=clean.match(/^([+-]?\d*)x([+-]\d+)?=([+-]?\d+)$/);
-  if(alg){
-    let a=alg.at(1)===""||alg.at(1)==="+"?1:alg.at(1)==="-"?-1:parseFloat(alg.at(1)),b=alg.at(2)?parseFloat(alg.at(2)):0,v=parseFloat(alg.at(3));
-    c.innerHTML+=`<div style="background:#1f1f26;padding:10px;border-radius:10px"><b>Step 1:</b> ${a}x = ${v-b}<br><b>Answer:</b> x = ${(v-b)/a}</div>`;
-    c.scrollTop=c.scrollHeight;return;
-  }
-  try{
-    let topic=q.replace(/^(what is|who is|explain|define)\s+/i,"").replace(/\?$/,"");
-    let r=await fetch("https://wikipedia.org"+encodeURIComponent(topic));
-    let d=await r.json();
-    c.innerHTML+=`<div style="background:#1f1f26;padding:10px;border-radius:10px"><b>${d.title||"Result"}:</b> ${d.extract||"Try another keyword or math equation!"}</div>`;
-  }catch(e){c.innerHTML+=`<div style="background:#1f1f26;padding:10px;border-radius:10px">Try typing a math equation or single topic name!</div>`;}
+  let alg=q.toLowerCase().replace(/\s+/g,"").match(/^([+-]?\d*)x([+-]\d+)?=([+-]?\d+)$/);
+  if(alg){let a=alg.at(1)===""||alg.at(1)==="+"?1:alg.at(1)==="-"?-1:parseFloat(alg.at(1)),b=alg.at(2)?parseFloat(alg.at(2)):0,v=parseFloat(alg.at(3));c.innerHTML+=`<div style="background:#18181f;padding:10px;border-radius:10px"><b>Answer:</b> x = ${(v-b)/a}</div>`;c.scrollTop=c.scrollHeight;return;}
+  try{let r=await fetch("https://wikipedia.org"+encodeURIComponent(q.replace(/^(what is|who is|explain)\s+/i,"").replace(/\?$/,"")));let d=await r.json();c.innerHTML+=`<div style="background:#18181f;padding:10px;border-radius:10px"><b>${d.title||"Info"}:</b> ${d.extract||"Try another term!"}</div>`;}catch(e){c.innerHTML+=`<div style="background:#18181f;padding:10px;border-radius:10px">Try a math equation or single keyword!</div>`;}
   c.scrollTop=c.scrollHeight;
 }
 
 function runCmd(cmd){
   const out=document.getElementById("tout"),c=cmd.trim().toLowerCase();
   let res="Unknown command. Type 'help'.";
-  if(c==="help")res="Commands: chess, snake, calc, note, date, clear";
+  if(c==="help")res="chess, snake, spotify, calc, note, code, date, clear";
   else if(c==="chess"){location.href="chess.html";return;}
   else if(c==="snake"){location.href="snake.html";return;}
+  else if(c==="spotify"){openApp("music");return;}
   else if(c==="calc"){openApp("calc");return;}
   else if(c==="note"){openApp("note");return;}
+  else if(c==="code"){openApp("code");return;}
   else if(c==="date")res=new Date().toString();
   else if(c==="clear"){openApp("term");return;}
   out.lastElementChild.remove();
-  out.innerHTML+=`<div>leo@ipad:~$ ${cmd}</div><div style="color:#a1a1aa">${res}</div><div style="display:flex;gap:6px"><span>leo@ipad:~$</span><input id="tin" autofocus onkeydown="if(event.key==='Enter')runCmd(this.value)"></div>`;
+  out.innerHTML+=`<div>leo@os:~$ ${cmd}</div><div style="color:#a1a1aa">${res}</div><div style="display:flex;gap:6px"><span>leo@os:~$</span><input id="tin" autofocus onkeydown="if(event.key==='Enter')runCmd(this.value)"></div>`;
   document.getElementById("tin").focus();
 }
 </script>
