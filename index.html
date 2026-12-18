@@ -3,42 +3,163 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>LEO'S ARENA</title>
+<title>LEO OS</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#050811;color:#fff;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow:hidden;position:relative}
-.bg{position:fixed;inset:-50%;background-image:linear-gradient(rgba(56,189,248,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.12) 1px,transparent 1px);background-size:44px 44px;transform:perspective(500px) rotateX(45deg);animation:mv 8s linear infinite;z-index:-2}
-.glow{position:fixed;width:420px;height:420px;background:radial-gradient(circle,rgba(56,189,248,.22),transparent 70%);top:10%;z-index:-1;pointer-events:none}
-@keyframes mv{to{background-position:0 44px}}
-.badge{background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.4);color:#38bdf8;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:5px 12px;border-radius:99px;margin-bottom:12px}
-h1{font-size:36px;font-weight:900;letter-spacing:-1px;background:linear-gradient(135deg,#fff 30%,#38bdf8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;text-align:center}
-p.sub{color:#94a3b8;font-size:15px;margin-bottom:28px;text-align:center}
-.grid{width:100%;max-width:440px;display:grid;gap:16px}
-a.card{background:rgba(15,23,42,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:22px;text-decoration:none;color:#fff;display:flex;align-items:center;gap:18px;box-shadow:0 16px 32px rgba(0,0,0,.5);transition:transform .15s}
-a.card:active{transform:scale(.97);border-color:#38bdf8}
-.ico{width:58px;height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0}
-.c1 .ico{background:linear-gradient(135deg,#769656,#4b6432);box-shadow:0 6px 16px rgba(118,150,86,.4)}
-.c2 .ico{background:linear-gradient(135deg,#10b981,#047857);box-shadow:0 6px 16px rgba(16,185,129,.4)}
-.info h2{font-size:20px;font-weight:800;margin-bottom:3px}
-.info p{font-size:13px;color:#94a3b8;line-height:1.35}
-.pill{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.08);color:#e2e8f0}
+body{background:#070508;color:#fff;font-family:system-ui,-apple-system,sans-serif;height:100vh;overflow:hidden;user-select:none;position:relative}
+.wall{position:fixed;inset:0;background:radial-gradient(circle at 48% 36%,#ff3b3b 0%,#991b1b 24%,#2a080d 55%,#050406 88%);z-index:-3;transition:background .4s}
+.sil{position:fixed;right:10%;bottom:0;width:340px;height:82vh;background:radial-gradient(circle at 50% 24%,#09070a 16%,transparent 16.5%),radial-gradient(ellipse at 52% 68%,#09070a 36%,transparent 36.5%);opacity:.92;z-index:-2;pointer-events:none;filter:drop-shadow(0 0 28px rgba(255,60,60,.45))}
+.wm{position:fixed;right:18px;bottom:92px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:32px;font-weight:900;letter-spacing:10px;color:rgba(255,255,255,.18);pointer-events:none;z-index:-1}
+.clk{position:fixed;top:14%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:-1}
+.clk h1{font-size:clamp(54px,11vw,88px);font-weight:900;line-height:.92;letter-spacing:-2px;color:rgba(255,255,255,.32)}
+.clk p{font-size:14px;font-weight:800;letter-spacing:3px;color:rgba(255,180,180,.45);margin-top:6px}
+.desk{padding:22px 18px;display:grid;grid-template-columns:repeat(3,82px);gap:18px 12px;max-width:300px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-decoration:none;color:#fff}
+.app:active .ic{transform:scale(.9)}
+.ic{width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;box-shadow:0 8px 18px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);transition:transform .12s}
+.app span{font-size:11px;font-weight:700;text-shadow:0 1px 4px #000}
+.dock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(15,15,20,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:8px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.7);z-index:20}
+.dock .dic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+.dock .dic:active{transform:scale(.88)}
+.win{position:fixed;inset:16px 16px 76px 16px;max-width:680px;margin:auto;background:rgba(14,14,18,.94);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18);border-radius:20px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.85);z-index:30}
+.wbar{background:rgba(255,255,255,.06);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.1);font-weight:800;font-size:14px}
+.wcls{background:#ef4444;border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer}
+.wbody{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:300px;width:100%;margin:auto}
+.cdisp{grid-column:span 4;background:#09090d;padding:14px;border-radius:12px;text-align:right;font-size:28px;font-weight:800;min-height:58px;border:1px solid #27272a}
+.calc button{background:#1f1f26;border:none;color:#fff;padding:16px;border-radius:12px;font-size:18px;font-weight:800}
+.calc button.op{background:#dc2626}
+textarea.note{flex:1;background:#09090d;color:#f4f4f5;border:1px solid #27272a;border-radius:12px;padding:14px;font-size:15px;resize:none;outline:none}
+.term{flex:1;background:#050507;color:#4ade80;font-family:monospace;padding:12px;border-radius:12px;font-size:13px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.term input{background:transparent;border:none;color:#fff;font-family:monospace;font-size:13px;outline:none;flex:1}
 </style>
 </head>
 <body>
-<div class="bg"></div><div class="glow"></div>
-<div class="badge">ARCADE EDITION</div>
-<h1>LEO'S ARENA</h1>
-<p class="sub">Select a classic game to challenge yourself or a friend</p>
-<div class="grid">
-  <a class="card c1" href="chess.html">
-    <div class="ico">♞</div>
-    <div class="info"><h2>Grandmaster Chess</h2><p>Pro green-and-cream board, sound FX, captured pieces & Smart Bot.</p><span class="pill">VS AI • 2 PLAYER</span></div>
-  </a>
-  <a class="card c2" href="snake.html">
-    <div class="ico">🍎</div>
-    <div class="info"><h2>Turbo Snake</h2><p>Smooth slithering animation, grass arena, Portal walls & High Scores.</p><span class="pill" id="hi">BEST: 0</span></div>
-  </a>
+<div class="wall" id="wall"></div>
+<div class="sil"></div>
+<div class="wm">LEO OS</div>
+<div class="clk"><h1 id="time">12:00<br>PM</h1><p id="date">LEO EDITION</p></div>
+
+<div class="desk">
+  <a class="app" href="chess.html"><div class="ic" style="background:linear-gradient(135deg,#22c55e,#15803d)">♞</div><span>Chess</span></a>
+  <a class="app" href="snake.html"><div class="ic" style="background:linear-gradient(135deg,#ef4444,#b91c1c)">🍎</div><span>Snake</span></a>
+  <div class="app" onclick="openApp('note')"><div class="ic" style="background:linear-gradient(135deg,#38bdf8,#0284c7)">📝</div><span>Notepad</span></div>
+  <div class="app" onclick="openApp('calc')"><div class="ic" style="background:linear-gradient(135deg,#f59e0b,#b45309)">🧮</div><span>Calculator</span></div>
+  <div class="app" onclick="openApp('ai')"><div class="ic" style="background:linear-gradient(135deg,#10b981,#047857)">🤖</div><span>Study AI</span></div>
+  <div class="app" onclick="openApp('term')"><div class="ic" style="background:#18181b;color:#4ade80">&gt;_</div><span>Terminal</span></div>
+  <div class="app" onclick="openApp('web')"><div class="ic" style="background:linear-gradient(135deg,#6366f1,#4338ca)">🌐</div><span>Browser</span></div>
+  <div class="app" onclick="openApp('set')"><div class="ic" style="background:linear-gradient(135deg,#64748b,#334155)">⚙️</div><span>Settings</span></div>
 </div>
-<script>document.getElementById("hi").textContent="BEST SCORE: "+(localStorage.getItem("leo_snake_hi")||0);</script>
+
+<div class="dock">
+  <div class="dic" style="background:#dc2626" onclick="openApp('set')">❖</div>
+  <a class="dic" style="background:#16a34a;text-decoration:none" href="chess.html">♞</a>
+  <a class="dic" style="background:#e11d48;text-decoration:none" href="snake.html">🍎</a>
+  <div class="dic" style="background:#0284c7" onclick="openApp('note')">📝</div>
+  <div class="dic" style="background:#d97706" onclick="openApp('calc')">🧮</div>
+  <div class="dic" style="background:#059669" onclick="openApp('ai')">🤖</div>
+  <div class="dic" style="background:#18181b;color:#4ade80" onclick="openApp('term')">&gt;_</div>
+</div>
+
+<div class="win" id="win">
+  <div class="wbar"><span id="wtitle">App</span><button class="wcls" onclick="closeApp()">✕</button></div>
+  <div class="wbody" id="wbody"></div>
+</div>
+<script>
+function tick(){
+  let d=new Date(),h=d.getHours(),m=String(d.getMinutes()).padStart(2,"0"),ap=h>=12?"PM":"AM";
+  h=h%12||12;
+  document.getElementById("time").innerHTML=`${h}:${m}<br>${ap}`;
+  document.getElementById("date").textContent=d.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"}).toUpperCase();
+}
+setInterval(tick,1000);tick();
+
+const wall=document.getElementById("wall");
+const savedBg=localStorage.getItem("leo_os_bg");
+if(savedBg)wall.style.background=savedBg;
+
+function closeApp(){document.getElementById("win").style.display="none";}
+
+function openApp(id){
+  const w=document.getElementById("win"),t=document.getElementById("wtitle"),b=document.getElementById("wbody");
+  w.style.display="flex";
+  if(id==="note"){
+    t.textContent="📝 Notepad (Auto-Saves)";
+    b.innerHTML=`<textarea class="note" id="nt" placeholder="Type class notes or reminders here...">${localStorage.getItem("leo_note")||""}</textarea>`;
+    document.getElementById("nt").oninput=e=>localStorage.setItem("leo_note",e.target.value);
+  }
+  if(id==="calc"){
+    t.textContent="🧮 Calculator";
+    let keys=["7","8","9","/","4","5","6","*","1","2","3","-","C","0","=","+"];
+    b.innerHTML=`<div class="calc"><div class="cdisp" id="cd">0</div>${keys.map(k=>`<button class="${'/+-*='.includes(k)?'op':''}" onclick="cPress('${k}')">${k}</button>`).join("")}</div>`;
+  }
+  if(id==="ai"){
+    t.textContent="🤖 Study AI Helper";
+    b.innerHTML=`<div id="chat" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;font-size:14px"><div style="background:#1f1f26;padding:10px;border-radius:10px">Ask me a math problem (like <b>2x + 6 = 18</b> or <b>25% of 80</b>) or any school topic!</div></div><form style="display:flex;gap:8px" onsubmit="event.preventDefault();askAI(this.q.value);this.q.value=''"><input name="q" placeholder="Type question..." style="flex:1;padding:10px;border-radius:10px;border:1px solid #333;background:#09090d;color:#fff"><button style="background:#10b981;border:none;padding:0 16px;border-radius:10px;font-weight:800">Ask</button></form>`;
+  }
+  if(id==="term"){
+    t.textContent=">_ LEO OS Terminal";
+    b.innerHTML=`<div class="term" id="tout"><div>LEO OS v2.0 — Type <b>help</b> for commands.</div><div style="display:flex;gap:6px"><span>leo@ipad:~$</span><input id="tin" autofocus onkeydown="if(event.key==='Enter')runCmd(this.value)"></div></div>`;
+  }
+  if(id==="web"){
+    t.textContent="🌐 Quick Browser";
+    b.innerHTML=`<div style="display:flex;gap:8px;margin-bottom:10px"><input id="url" value="https://wikipedia.org" style="flex:1;padding:9px;border-radius:8px;border:1px solid #333;background:#09090d;color:#fff"><button onclick="document.getElementById('bf').src=document.getElementById('url').value" style="background:#4f46e5;color:#fff;border:none;padding:0 14px;border-radius:8px;font-weight:700">Go</button></div><iframe id="bf" src="https://wikipedia.org" style="flex:1;border:none;border-radius:10px;background:#fff"></iframe>`;
+  }
+  if(id==="set"){
+    t.textContent="⚙️ Wallpaper & Theme";
+    const themes=[
+      {n:"Crimson Aura (Default)",g:"radial-gradient(circle at 48% 36%,#ff3b3b 0%,#991b1b 24%,#2a080d 55%,#050406 88%)"},
+      {n:"Cyber Electric Blue",g:"radial-gradient(circle at 48% 36%,#38bdf8 0%,#1d4ed8 28%,#0f172a 60%,#030712 90%)"},
+      {n:"Emerald Matrix",g:"radial-gradient(circle at 48% 36%,#34d399 0%,#047857 28%,#06281e 60%,#020806 90%)"},
+      {n:"Royal Purple",g:"radial-gradient(circle at 48% 36%,#c084fc 0%,#6b21a8 28%,#1e1035 60%,#06030c 90%)"}
+    ];
+    b.innerHTML=`<p style="margin-bottom:12px;color:#a1a1aa">Choose your LEO OS background aura:</p><div style="display:grid;gap:10px">${themes.map(th=>`<button onclick="setBg('${th.g}')" style="background:#1f1f26;color:#fff;border:1px solid #3f3f46;padding:14px;border-radius:12px;text-align:left;font-weight:800;cursor:pointer">${th.n}</button>`).join("")}</div>`;
+  }
+}
+
+function setBg(g){wall.style.background=g;localStorage.setItem("leo_os_bg",g);}
+
+let cExp="";
+function cPress(k){
+  const d=document.getElementById("cd");
+  if(k==="C"){cExp="";d.textContent="0";return;}
+  if(k==="="){try{cExp=String(Function("return ("+cExp+")")());d.textContent=cExp;}catch(e){d.textContent="Error";cExp="";}return;}
+  cExp+=k;d.textContent=cExp;
+}
+
+async function askAI(q){
+  if(!q.trim())return;
+  const c=document.getElementById("chat");
+  c.innerHTML+=`<div style="background:#0284c7;padding:8px 12px;border-radius:10px;align-self:flex-end">${q}</div>`;
+  let clean=q.toLowerCase().replace(/\s+/g,""),alg=clean.match(/^([+-]?\d*)x([+-]\d+)?=([+-]?\d+)$/);
+  if(alg){
+    let a=alg.at(1)===""||alg.at(1)==="+"?1:alg.at(1)==="-"?-1:parseFloat(alg.at(1)),b=alg.at(2)?parseFloat(alg.at(2)):0,v=parseFloat(alg.at(3));
+    c.innerHTML+=`<div style="background:#1f1f26;padding:10px;border-radius:10px"><b>Step 1:</b> ${a}x = ${v-b}<br><b>Answer:</b> x = ${(v-b)/a}</div>`;
+    c.scrollTop=c.scrollHeight;return;
+  }
+  try{
+    let topic=q.replace(/^(what is|who is|explain|define)\s+/i,"").replace(/\?$/,"");
+    let r=await fetch("https://wikipedia.org"+encodeURIComponent(topic));
+    let d=await r.json();
+    c.innerHTML+=`<div style="background:#1f1f26;padding:10px;border-radius:10px"><b>${d.title||"Result"}:</b> ${d.extract||"Try another keyword or math equation!"}</div>`;
+  }catch(e){c.innerHTML+=`<div style="background:#1f1f26;padding:10px;border-radius:10px">Try typing a math equation or single topic name!</div>`;}
+  c.scrollTop=c.scrollHeight;
+}
+
+function runCmd(cmd){
+  const out=document.getElementById("tout"),c=cmd.trim().toLowerCase();
+  let res="Unknown command. Type 'help'.";
+  if(c==="help")res="Commands: chess, snake, calc, note, date, clear";
+  else if(c==="chess"){location.href="chess.html";return;}
+  else if(c==="snake"){location.href="snake.html";return;}
+  else if(c==="calc"){openApp("calc");return;}
+  else if(c==="note"){openApp("note");return;}
+  else if(c==="date")res=new Date().toString();
+  else if(c==="clear"){openApp("term");return;}
+  out.lastElementChild.remove();
+  out.innerHTML+=`<div>leo@ipad:~$ ${cmd}</div><div style="color:#a1a1aa">${res}</div><div style="display:flex;gap:6px"><span>leo@ipad:~$</span><input id="tin" autofocus onkeydown="if(event.key==='Enter')runCmd(this.value)"></div>`;
+  document.getElementById("tin").focus();
+}
+</script>
 </body>
 </html>
